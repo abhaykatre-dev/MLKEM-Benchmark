@@ -34,9 +34,34 @@ except Exception as _e:
 
 # ── Pydantic models import (supports both direct + uvicorn module paths) ──────
 try:
-    from backend.models import RecommendationFormInputs, RecommendationResult, ComparisonBadge, VariantEvaluation
+    from backend.models import (
+        RecommendationFormInputs,
+        RecommendationResult,
+        ComparisonBadge,
+        VariantEvaluation,
+        HardwareAnomalyEvaluation,
+    )
 except ImportError:
-    from models import RecommendationFormInputs, RecommendationResult, ComparisonBadge, VariantEvaluation
+    from models import (
+        RecommendationFormInputs,
+        RecommendationResult,
+        ComparisonBadge,
+        VariantEvaluation,
+        HardwareAnomalyEvaluation,
+    )
+
+# ── Hardware Profile Isolation Forest Guardrail ───────────────────────────────
+_HW_ANOMALY_DETECTOR = None
+try:
+    from ml.anomaly_detector import HardwareConstraintAnomalyDetector
+    _hw_model_path = Path(__file__).resolve().parent.parent / "ml" / "artifacts" / "hardware_anomaly_detector.joblib"
+    if _hw_model_path.exists():
+        _HW_ANOMALY_DETECTOR = HardwareConstraintAnomalyDetector.load(_hw_model_path)
+    else:
+        _HW_ANOMALY_DETECTOR = HardwareConstraintAnomalyDetector().fit_default()
+    logger.info("Hardware constraint Isolation Forest guardrail loaded.")
+except Exception as _anom_err:
+    logger.warning("Could not initialize HardwareConstraintAnomalyDetector (%s).", _anom_err)
 
 # ── Variant constants ─────────────────────────────────────────────────────────
 _RAM_REQ   = {"ML-KEM-512": 16, "ML-KEM-768": 20, "ML-KEM-1024": 28}
@@ -141,6 +166,36 @@ def _build_result(
     model_used: str,
     variant_evaluations: list[VariantEvaluation] | None = None,
 ) -> RecommendationResult:
+    # Evaluate hardware profile outlier risk via Isolation Forest
+    hw_anom_eval = None
+    anomaly_badges: list[ComparisonBadge] = []
+    if _HW_ANOMALY_DETECTOR is not None:
+        try:
+            flash_val = inputs.flash if inputs.flash else 1024
+            anom_res = _HW_ANOMALY_DETECTOR.evaluate_inputs(
+                frequency=inputs.frequency,
+                ram=inputs.ram,
+                flash=flash_val,
+                latency_budget=inputs.latencyBudget,
+                cpu_load=inputs.cpuLoad,
+            )
+            hw_anom_eval = HardwareAnomalyEvaluation(
+                is_outlier=anom_res["is_outlier"],
+                anomaly_score=anom_res["anomaly_score"],
+                status=anom_res["status"],
+                warnings=anom_res["warnings"],
+            )
+            if anom_res["is_outlier"]:
+                anomaly_badges.append(
+                    ComparisonBadge(
+                        label="Hardware Anomaly",
+                        value="Out-of-Distribution Profile",
+                        type="warning",
+                    )
+                )
+        except Exception as _e:
+            logger.debug("Hardware anomaly check skipped: %s", _e)
+
     if chosen_variant == "UNSUPPORTED":
         return RecommendationResult(
             recommendedVariant="UNSUPPORTED",
@@ -169,10 +224,12 @@ def _build_result(
                     value=model_used,
                     type="info",
                 ),
+                *anomaly_badges,
             ],
             variantEvaluations=variant_evaluations or _variant_evaluations(inputs, "UNSUPPORTED"),
             applicationProfile=inputs.applicationProfile or "general",
             modelName=model_used,
+            hardwareAnomaly=hw_anom_eval,
         )
 
     est_kg, est_enc, est_dec = _latency_estimate(
@@ -209,6 +266,7 @@ def _build_result(
             value=model_used,
             type="success",
         ),
+        *anomaly_badges,
     ]
     return RecommendationResult(
         recommendedVariant=chosen_variant,
@@ -225,6 +283,7 @@ def _build_result(
         variantEvaluations=variant_evaluations or _variant_evaluations(inputs, chosen_variant),
         applicationProfile=inputs.applicationProfile or "general",
         modelName=model_used,
+        hardwareAnomaly=hw_anom_eval,
     )
 
 

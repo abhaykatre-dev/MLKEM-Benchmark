@@ -1,0 +1,271 @@
+{
+  "algorithm": "IsolationForest",
+  "n_estimators": 100,
+  "contamination_parameter": 0.015,
+  "total_records_analyzed": 37914,
+  "total_anomalies_detected": 569,
+  "overall_anomaly_rate_percent": 1.5,
+  "breakdown_by_environment": {
+    "android_vivo_y19_termux": {
+      "total": 9000,
+      "anomalies": 157,
+      "anomaly_rate_percent": 1.74
+    },
+    "esp32_xtensa_lx6_arduino": {
+      "total": 1374,
+      "anomalies": 1,
+      "anomaly_rate_percent": 0.07
+    },
+    "esp8266_xtensa_lx106_arduino": {
+      "total": 540,
+      "anomalies": 25,
+      "anomaly_rate_percent": 4.63
+    },
+    "native_x86_64_i7_11800h_wsl2_mlkem_native": {
+      "total": 9000,
+      "anomalies": 21,
+      "anomaly_rate_percent": 0.23
+    },
+    "native_x86_64_ryzen3_7320u_wsl2_mlkem_native": {
+      "total": 9000,
+      "anomalies": 205,
+      "anomaly_rate_percent": 2.28
+    },
+    "native_x86_64_wsl2_mlkem_native": {
+      "total": 9000,
+      "anomalies": 160,
+      "anomaly_rate_percent": 1.78
+    }
+  },
+  "breakdown_by_variant": {
+    "ML-KEM-1024": {
+      "total": 12456,
+      "anomalies": 155,
+      "anomaly_rate_percent": 1.24
+    },
+    "ML-KEM-512": {
+      "total": 12729,
+      "anomalies": 153,
+      "anomaly_rate_percent": 1.2
+    },
+    "ML-KEM-768": {
+      "total": 12729,
+      "anomalies": 261,
+      "anomaly_rate_percent": 2.05
+    }
+  },
+  "breakdown_by_operation": {
+    "decapsulation": {
+      "total": 12638,
+      "anomalies": 219,
+      "anomaly_rate_percent": 1.73
+    },
+    "encapsulation": {
+      "total": 12638,
+      "anomalies": 173,
+      "anomaly_rate_percent": 1.37
+    },
+    "keygen": {
+      "total": 12638,
+      "anomalies": 177,
+      "anomaly_rate_percent": 1.4
+    }
+  },
+  "top_extreme_anomalies": [
+    {
+      "experiment_id": "f6514cd1-1543-4a4a-82f1-afb45532e444",
+      "environment": "native_x86_64_wsl2_mlkem_native",
+      "variant": "ML-KEM-512",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 1834404.0,
+      "group_median_time_ns": 18805.0,
+      "latency_ratio": 97.55,
+      "anomaly_score": 0.1602,
+      "severity": "CRITICAL",
+      "reason": "Execution time 97.55x above baseline median (1834.4 us vs 18.8 us)"
+    },
+    {
+      "experiment_id": "e47cccf7-1b02-49f7-be21-e895850187b0",
+      "environment": "native_x86_64_wsl2_mlkem_native",
+      "variant": "ML-KEM-768",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 743421.0,
+      "group_median_time_ns": 30522.0,
+      "latency_ratio": 24.36,
+      "anomaly_score": 0.1569,
+      "severity": "CRITICAL",
+      "reason": "Execution time 24.36x above baseline median (743.4 us vs 30.5 us)"
+    },
+    {
+      "experiment_id": "fece776b-4dad-4805-8e9e-784ea894bc1d",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-768",
+      "operation": "decapsulation",
+      "iteration": 513,
+      "execution_time_ns": 1264252.0,
+      "group_median_time_ns": 66151.0,
+      "latency_ratio": 19.11,
+      "anomaly_score": 0.1552,
+      "severity": "CRITICAL",
+      "reason": "Execution time 19.11x above baseline median (1264.3 us vs 66.2 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "decapsulation",
+      "iteration": 530,
+      "execution_time_ns": 1212002.0,
+      "group_median_time_ns": 96604.5,
+      "latency_ratio": 12.55,
+      "anomaly_score": 0.1552,
+      "severity": "CRITICAL",
+      "reason": "Execution time 12.55x above baseline median (1212.0 us vs 96.6 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "keygen",
+      "iteration": 227,
+      "execution_time_ns": 962877.0,
+      "group_median_time_ns": 81886.0,
+      "latency_ratio": 11.76,
+      "anomaly_score": 0.1535,
+      "severity": "CRITICAL",
+      "reason": "Execution time 11.76x above baseline median (962.9 us vs 81.9 us)"
+    },
+    {
+      "experiment_id": "b5c9ca52-d389-4614-b0f2-69f864fce41f",
+      "environment": "native_x86_64_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 568220.0,
+      "group_median_time_ns": 47253.5,
+      "latency_ratio": 12.02,
+      "anomaly_score": 0.1508,
+      "severity": "CRITICAL",
+      "reason": "Execution time 12.02x above baseline median (568.2 us vs 47.3 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "encapsulation",
+      "iteration": 37,
+      "execution_time_ns": 834121.0,
+      "group_median_time_ns": 88383.5,
+      "latency_ratio": 9.44,
+      "anomaly_score": 0.1508,
+      "severity": "CRITICAL",
+      "reason": "Execution time 9.44x above baseline median (834.1 us vs 88.4 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 590080.0,
+      "group_median_time_ns": 81886.0,
+      "latency_ratio": 7.21,
+      "anomaly_score": 0.1508,
+      "severity": "CRITICAL",
+      "reason": "Execution time 7.21x above baseline median (590.1 us vs 81.9 us)"
+    },
+    {
+      "experiment_id": "6519c740-5269-4604-b387-e4fd8951a74b",
+      "environment": "native_x86_64_i7_11800h_wsl2_mlkem_native",
+      "variant": "ML-KEM-512",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 360585.0,
+      "group_median_time_ns": 18181.5,
+      "latency_ratio": 19.83,
+      "anomaly_score": 0.1502,
+      "severity": "CRITICAL",
+      "reason": "Execution time 19.83x above baseline median (360.6 us vs 18.2 us)"
+    },
+    {
+      "experiment_id": "fece776b-4dad-4805-8e9e-784ea894bc1d",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-768",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 475852.0,
+      "group_median_time_ns": 52635.5,
+      "latency_ratio": 9.04,
+      "anomaly_score": 0.1491,
+      "severity": "CRITICAL",
+      "reason": "Execution time 9.04x above baseline median (475.9 us vs 52.6 us)"
+    },
+    {
+      "experiment_id": "b5c9ca52-d389-4614-b0f2-69f864fce41f",
+      "environment": "native_x86_64_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "decapsulation",
+      "iteration": 795,
+      "execution_time_ns": 462693.0,
+      "group_median_time_ns": 57172.0,
+      "latency_ratio": 8.09,
+      "anomaly_score": 0.1491,
+      "severity": "CRITICAL",
+      "reason": "Execution time 8.09x above baseline median (462.7 us vs 57.2 us)"
+    },
+    {
+      "experiment_id": "2f07c9ad-d52b-46cc-a968-9e18c010b84b",
+      "environment": "native_x86_64_i7_11800h_wsl2_mlkem_native",
+      "variant": "ML-KEM-768",
+      "operation": "keygen",
+      "iteration": 1,
+      "execution_time_ns": 380307.0,
+      "group_median_time_ns": 28989.0,
+      "latency_ratio": 13.12,
+      "anomaly_score": 0.148,
+      "severity": "CRITICAL",
+      "reason": "Execution time 13.12x above baseline median (380.3 us vs 29.0 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "encapsulation",
+      "iteration": 531,
+      "execution_time_ns": 587204.0,
+      "group_median_time_ns": 88383.5,
+      "latency_ratio": 6.64,
+      "anomaly_score": 0.148,
+      "severity": "CRITICAL",
+      "reason": "Execution time 6.64x above baseline median (587.2 us vs 88.4 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "decapsulation",
+      "iteration": 276,
+      "execution_time_ns": 558145.0,
+      "group_median_time_ns": 96604.5,
+      "latency_ratio": 5.78,
+      "anomaly_score": 0.148,
+      "severity": "CRITICAL",
+      "reason": "Execution time 5.78x above baseline median (558.1 us vs 96.6 us)"
+    },
+    {
+      "experiment_id": "ef87e701-c892-4a0e-8da5-fe1ff01037d5",
+      "environment": "native_x86_64_ryzen3_7320u_wsl2_mlkem_native",
+      "variant": "ML-KEM-1024",
+      "operation": "decapsulation",
+      "iteration": 950,
+      "execution_time_ns": 550099.0,
+      "group_median_time_ns": 96604.5,
+      "latency_ratio": 5.69,
+      "anomaly_score": 0.148,
+      "severity": "CRITICAL",
+      "reason": "Execution time 5.69x above baseline median (550.1 us vs 96.6 us)"
+    }
+  ]
+}

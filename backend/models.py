@@ -48,6 +48,27 @@ class RecommendationResult(BaseModel):
     variantEvaluations: List[VariantEvaluation] = Field(default_factory=list)
     applicationProfile: str = "general"
     modelName: str = ""
+    hardwareAnomaly: Optional["HardwareAnomalyEvaluation"] = None
+
+class HardwareAnomalyEvaluation(BaseModel):
+    is_outlier: bool
+    anomaly_score: float
+    status: Literal["IN_DISTRIBUTION", "ATYPICAL_PROFILE"]
+    warnings: List[str] = Field(default_factory=list)
+
+class AnomalyScoreRequest(BaseModel):
+    environment: str = Field(default="native_x86_64_wsl2_mlkem_native")
+    variant: str = Field(default="ML-KEM-768")
+    operation: str = Field(default="encapsulation")
+    execution_time_ns: float = Field(..., gt=0)
+    memory_bytes: Optional[float] = 0.0
+
+class AnomalyScoreResponse(BaseModel):
+    is_anomaly: bool
+    anomaly_score: float
+    severity: Literal["NORMAL", "MODERATE", "HIGH", "CRITICAL"]
+    latency_ratio: float
+    baseline_median_ns: float
 
 class BenchmarkRecord(BaseModel):
     mcu: str

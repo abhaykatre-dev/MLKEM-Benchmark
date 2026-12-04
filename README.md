@@ -1,3 +1,47 @@
+**ML-KEM Benchmark Dataset**
+
+This dataset contains empirical performance measurements for ML-KEM, the post-quantum key-encapsulation mechanism standardized in NIST FIPS 203.
+
+The measurements cover:
+
+- ML-KEM-512, ML-KEM-768, and ML-KEM-1024
+- Key generation, encapsulation, and decapsulation
+- Execution time in nanoseconds
+- Memory usage in bytes
+- Success or failure status
+- Processor architecture and environment information
+- Multiple platforms, including x86-64, x86-32, ARM64, and RISC-V etc.
+
+**Purpose**
+
+This dataset is intended for analyzing the performance, memory requirements, and suitability of ML-KEM variants on different hardware platforms. It can support research in post-quantum cryptography, embedded systems, IoT security, benchmarking, and machine-learning-based algorithm recommendations.
+
+**Data Format**
+
+Each CSV record represents one benchmark measurement. Important fields include:
+
+- `mlkem_variant`: ML-KEM security variant
+- `operation`: key generation, encapsulation, or decapsulation
+- `execution_time_ns`: execution time in nanoseconds
+- `memory_bytes`: recorded memory usage
+- `architecture`: processor architecture
+- `processor`: processor or target platform
+- `measurement_type`: hardware, native software, or simulation category
+- `success`: whether the measurement completed successfully
+- `error_message`: error information for failed or OOM measurements
+
+**Methodology**
+
+The benchmarks use the `mlkem-native` implementation and are organized with reproducibility metadata, environment details, and checksum manifests. Processed data may include normalized statistics, averages, percentile latencies, and memory summaries.
+
+**References and Attribution**
+
+This work is based on NIST FIPS 203 and the `mlkem-native` implementation. Please cite the dataset authors and retain the original attribution and license information when reusing the data.
+
+**License**
+
+The dataset is distributed on Kaggle under the [Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Please credit the dataset authors and retain the original attribution when reusing the data.
+
 # Post-Quantum ML-KEM Benchmarking Framework & AI Recommendation Engine
 ### NIST FIPS 203 Standard Evaluation Across Multi-Architecture Hardware
 
