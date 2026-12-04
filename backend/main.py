@@ -15,6 +15,8 @@ try:
         RecommendationFormInputs,
         RecommendationResult,
         HealthCheck,
+        AnomalyScoreRequest,
+        AnomalyScoreResponse,
     )
     from backend.ai_engine import run_ai_recommendation
 except ImportError:
@@ -22,6 +24,8 @@ except ImportError:
         RecommendationFormInputs,
         RecommendationResult,
         HealthCheck,
+        AnomalyScoreRequest,
+        AnomalyScoreResponse,
     )
     from ai_engine import run_ai_recommendation
 
@@ -307,6 +311,88 @@ async def get_profiles():
         return json.load(handle)
 
 
+_ANOMALY_DETECTOR = None
+_ANOMALY_REPORT_CACHE: Optional[Dict[str, Any]] = None
+
+
+def _get_anomaly_report() -> Dict[str, Any]:
+    global _ANOMALY_REPORT_CACHE
+    if _ANOMALY_REPORT_CACHE is not None:
+        return _ANOMALY_REPORT_CACHE
+    report_path = Path(__file__).resolve().parent.parent / "data" / "processed" / "phase11_statistics" / "anomaly_report.json"
+    if not report_path.exists():
+        return {
+            "algorithm": "IsolationForest",
+            "total_records_analyzed": 0,
+            "total_anomalies_detected": 0,
+            "overall_anomaly_rate_percent": 0.0,
+            "breakdown_by_environment": {},
+            "breakdown_by_variant": {},
+            "breakdown_by_operation": {},
+            "top_extreme_anomalies": [],
+        }
+    try:
+        with report_path.open("r", encoding="utf-8") as handle:
+            _ANOMALY_REPORT_CACHE = json.load(handle)
+            return _ANOMALY_REPORT_CACHE
+    except Exception as exc:
+        return {
+            "algorithm": "IsolationForest",
+            "error": str(exc),
+            "total_records_analyzed": 0,
+            "total_anomalies_detected": 0,
+            "overall_anomaly_rate_percent": 0.0,
+        }
+
+
+def _get_anomaly_detector():
+    global _ANOMALY_DETECTOR
+    if _ANOMALY_DETECTOR is not None:
+        return _ANOMALY_DETECTOR
+    try:
+        from ml.anomaly_detector import BenchmarkAnomalyDetector
+        model_path = Path(__file__).resolve().parent.parent / "ml" / "artifacts" / "benchmark_anomaly_detector.joblib"
+        if model_path.exists():
+            _ANOMALY_DETECTOR = BenchmarkAnomalyDetector.load(model_path)
+            return _ANOMALY_DETECTOR
+    except Exception:
+        pass
+    return None
+
+
+@app.get("/api/anomalies", tags=["Anomaly Detection"])
+@app.get("/anomalies", include_in_schema=False)
+async def get_anomalies():
+    """Retrieve full Isolation Forest anomaly analysis across benchmark telemetry."""
+    return _get_anomaly_report()
+
+
+@app.post("/api/anomalies/detect", response_model=AnomalyScoreResponse, tags=["Anomaly Detection"])
+@app.post("/anomalies/detect", response_model=AnomalyScoreResponse, include_in_schema=False)
+async def detect_anomaly(req: AnomalyScoreRequest):
+    """Score a single benchmark execution measurement for anomalies using Isolation Forest."""
+    detector = _get_anomaly_detector()
+    if detector is None:
+        raise HTTPException(status_code=503, detail="Isolation Forest model artifact not available.")
+    try:
+        res = detector.score_single(
+            environment=req.environment,
+            variant=req.variant,
+            operation=req.operation,
+            execution_time_ns=req.execution_time_ns,
+            memory_bytes=req.memory_bytes or 0.0,
+        )
+        return AnomalyScoreResponse(
+            is_anomaly=res["is_anomaly"],
+            anomaly_score=res["anomaly_score"],
+            severity=res["severity"],
+            latency_ratio=res["latency_ratio"],
+            baseline_median_ns=res["baseline_median_ns"],
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Anomaly evaluation error: {exc}")
+
+
 @app.get("/api/analytics", tags=["Analytics"])
 @app.get("/analytics", include_in_schema=False)
 async def get_analytics():
@@ -322,6 +408,7 @@ async def get_analytics():
         except (OSError, ValueError, TypeError):
             model_accuracy = 0.0
     processors = {row.get("processor") for row in rows if row.get("processor")}
+    anom_rep = _get_anomaly_report()
     return {
         "totalBenchmarks": len(rows),
         "totalPasses": len(successful_rows),
@@ -332,6 +419,8 @@ async def get_analytics():
         "supportedPlatforms": len({row.get("environment") for row in rows}),
         "mlkemVariants": len({row.get("mlkem_variant") for row in rows}),
         "aiAccuracyPercent": round(model_accuracy, 2),
+        "anomaliesDetected": anom_rep.get("total_anomalies_detected", 0),
+        "anomalyRatePercent": anom_rep.get("overall_anomaly_rate_percent", 0.0),
     }
 
 
